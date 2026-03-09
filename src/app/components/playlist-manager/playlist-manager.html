@@ -1,0 +1,167 @@
+<div class="main-content">
+  <div class="page-header">
+    <div class="header-left">
+      <h1 class="page-title">Your Playlists</h1>
+      <p class="page-subtitle">{{ playlists.length }} playlists</p>
+    </div>
+    <button mat-raised-button color="accent" (click)="showCreateForm = !showCreateForm">
+      <mat-icon>{{ showCreateForm ? 'close' : 'add' }}</mat-icon>
+      {{ showCreateForm ? 'Cancel' : 'New Playlist' }}
+    </button>
+  </div>
+
+  <!-- Reactive Form with Validation -->
+  @if (showCreateForm) {
+    <div class="create-form-card">
+      <h3 class="form-title">Create New Playlist</h3>
+      <form [formGroup]="createForm" (ngSubmit)="createPlaylist()" class="create-form">
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Playlist Name *</mat-label>
+          <input matInput formControlName="name" placeholder="e.g. Morning Vibes">
+          <mat-icon matSuffix>playlist_add</mat-icon>
+          <!-- Reactive form validation errors -->
+          @if (nameControl.invalid && nameControl.touched) {
+            @if (nameControl.errors?.['required']) {
+              <mat-error>Playlist name is required</mat-error>
+            } @else if (nameControl.errors?.['minlength']) {
+              <mat-error>Must be at least 3 characters</mat-error>
+            } @else if (nameControl.errors?.['maxlength']) {
+              <mat-error>Cannot exceed 40 characters</mat-error>
+            }
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="form-field">
+          <mat-label>Description</mat-label>
+          <input matInput formControlName="description" placeholder="Optional description…">
+          @if (descControl.errors?.['maxlength']) {
+            <mat-error>Description too long (max 100 chars)</mat-error>
+          }
+        </mat-form-field>
+
+        <button mat-raised-button color="accent" type="submit" [disabled]="createForm.pristine">
+          <mat-icon>check</mat-icon> Create Playlist
+        </button>
+      </form>
+    </div>
+  }
+
+  <!-- Playlist Grid (MatCard) -->
+  <div class="playlist-grid">
+    @for (pl of playlists; track pl.id) {
+      <mat-card class="playlist-card"
+        [appNowPlaying]="selectedPlaylist?.id === pl.id"
+        (click)="selectPlaylist(pl)">
+
+        <div class="pl-img-wrap">
+          @if (pl.songs.length >= 4) {
+            <div class="collage">
+              <!-- Built-in SlicePipe -->
+              @for (s of pl.songs | slice:0:4; track s.id) {
+                <img [src]="s.coverUrl" [alt]="s.title">
+              }
+            </div>
+          } @else {
+            <img [src]="getCover(pl)" class="pl-cover" [alt]="pl.name">
+          }
+          <div class="pl-overlay">
+            <button mat-fab color="accent" class="overlay-fab" (click)="playPlaylist(pl, $event)">
+              <mat-icon>play_arrow</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <mat-card-content class="pl-body">
+          <p class="pl-name">{{ pl.name }}</p>
+          <p class="pl-desc">{{ pl.description }}</p>
+          <p class="pl-count">{{ pl.songs.length }} songs</p>
+        </mat-card-content>
+
+        <mat-card-actions class="pl-actions">
+          <button mat-icon-button color="warn"
+            (click)="confirmDelete(pl, $event)" matTooltip="Delete playlist">
+            <mat-icon>delete_outline</mat-icon>
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    }
+
+    @if (playlists.length === 0) {
+      <div class="empty-state">
+        <mat-icon class="empty-icon">library_music</mat-icon>
+        <p>No playlists yet. Create your first one!</p>
+      </div>
+    }
+  </div>
+
+  <!-- Selected Playlist Detail -->
+  @if (selectedPlaylist) {
+    <div class="detail-panel">
+      <div class="detail-header">
+        <div class="detail-cover">
+          @if (selectedPlaylist.songs.length >= 4) {
+            <div class="collage large">
+              @for (s of selectedPlaylist.songs | slice:0:4; track s.id) {
+                <img [src]="s.coverUrl" [alt]="s.title">
+              }
+            </div>
+          } @else {
+            <img [src]="getCover(selectedPlaylist)" class="detail-img" [alt]="selectedPlaylist.name">
+          }
+        </div>
+        <div class="detail-meta">
+          <span class="detail-label">PLAYLIST</span>
+          <h2 class="detail-title">{{ selectedPlaylist.name }}</h2>
+          <p class="detail-desc">{{ selectedPlaylist.description }}</p>
+          <p class="detail-count">{{ selectedPlaylist.songs.length }} songs</p>
+          <button mat-raised-button color="accent" (click)="playPlaylist(selectedPlaylist)" [disabled]="selectedPlaylist.songs.length === 0">
+            <mat-icon>play_arrow</mat-icon> Play All
+          </button>
+        </div>
+      </div>
+
+      <!-- Songs in playlist -->
+      @if (selectedPlaylist.songs.length > 0) {
+        <h3 class="section-title">Songs in Playlist</h3>
+        @for (song of selectedPlaylist.songs; track song.id; let i = $index) {
+          <div class="song-row" [appNowPlaying]="isCurrentSong(song)" (click)="playSong(song)">
+            <span class="row-num">
+              @if (isCurrentSong(song) && (isPlaying$ | async)) {
+                <mat-icon class="eq-icon">graphic_eq</mat-icon>
+              } @else { {{ i + 1 }} }
+            </span>
+            <img [src]="song.coverUrl" class="row-thumb" [alt]="song.title">
+            <div class="row-meta">
+              <span class="row-title" [class.active]="isCurrentSong(song)">{{ song.title }}</span>
+              <span class="row-artist">{{ song.artist }}</span>
+            </div>
+            <!-- Custom DurationFormatPipe -->
+            <span class="row-dur">{{ song.duration | durationFormat }}</span>
+            <button mat-icon-button color="warn" (click)="removeSong(song, $event)" matTooltip="Remove">
+              <mat-icon>remove_circle_outline</mat-icon>
+            </button>
+          </div>
+        }
+      } @else {
+        <div class="empty-playlist"><mat-icon>music_off</mat-icon><p>Empty playlist — add songs below</p></div>
+      }
+
+      <!-- Add Songs section -->
+      <h3 class="section-title" style="margin-top:28px">Add Songs</h3>
+      <div class="add-songs-list">
+        @for (song of allSongs; track song.id) {
+          <div class="add-row" [class.in-playlist]="isInPlaylist(song)" (click)="addSongToPlaylist(song)">
+            <img [src]="song.coverUrl" class="row-thumb" [alt]="song.title">
+            <div class="row-meta">
+              <span class="row-title">{{ song.title }}</span>
+              <span class="row-artist">{{ song.artist }}</span>
+            </div>
+            <mat-icon class="add-icon" [class.added]="isInPlaylist(song)">
+              {{ isInPlaylist(song) ? 'check_circle' : 'add_circle_outline' }}
+            </mat-icon>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

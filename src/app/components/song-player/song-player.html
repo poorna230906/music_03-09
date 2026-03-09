@@ -1,0 +1,112 @@
+<footer class="player-bar" [class.active]="(currentTrack$ | async)">
+
+  <!-- LEFT: Track Info -->
+  <div class="current-track">
+
+    <ng-container *ngIf="(currentTrack$ | async) as track; else noTrack">
+      <img
+        [src]="track.coverUrl"
+        class="player-art"
+        [class.spinning]="(isPlaying$ | async)"
+        [alt]="track.title">
+
+      <div class="track-text">
+        <div class="song-title">{{ track.title }}</div>
+        <div class="artist-name">{{ track.artist }}</div>
+      </div>
+    </ng-container>
+
+    <ng-template #noTrack>
+      <div class="no-track-art">
+        <mat-icon>music_note</mat-icon>
+      </div>
+
+      <div class="track-text">
+        <div class="song-title muted">No track selected</div>
+        <div class="artist-name">Choose a song to play</div>
+      </div>
+    </ng-template>
+
+  </div>
+
+  <!-- CENTER: Controls -->
+  <div class="player-controls">
+
+    <div class="control-buttons">
+
+      <button mat-icon-button (click)="musicService.prev()">
+        <mat-icon>skip_previous</mat-icon>
+      </button>
+
+      <button
+        mat-mini-fab
+        color="accent"
+        class="play-fab"
+        (click)="musicService.togglePlay()"
+        [disabled]="!(currentTrack$ | async)">
+
+        <mat-icon>
+          {{ (isPlaying$ | async) ? 'pause' : 'play_arrow' }}
+        </mat-icon>
+
+      </button>
+
+      <button mat-icon-button (click)="musicService.next()">
+        <mat-icon>skip_next</mat-icon>
+      </button>
+
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-row">
+
+      <span class="time-label">
+        {{ musicService.formatTime(currentTime) }}
+      </span>
+
+      <div class="progress-track">
+
+        <div
+          class="progress-fill"
+          [style.width.%]="progressPercent">
+        </div>
+
+        <input
+          type="range"
+          class="progress-input"
+          [min]="0"
+          [max]="duration"
+          [value]="currentTime"
+          step="0.5"
+          (input)="onSeekInput($event)"
+          [disabled]="!(currentTrack$ | async)">
+
+      </div>
+
+      <span class="time-label">
+        {{ musicService.formatTime(duration) }}
+      </span>
+
+    </div>
+
+  </div>
+
+  <!-- RIGHT: Volume -->
+  <div class="volume-box">
+
+    <mat-icon class="vol-icon">
+      {{ volume > 0.5 ? 'volume_up' : (volume > 0 ? 'volume_down' : 'volume_off') }}
+    </mat-icon>
+
+    <input
+      type="range"
+      class="volume-input"
+      min="0"
+      max="100"
+      step="1"
+      [value]="volumePercent"
+      (input)="onVolumeInput($event)">
+
+  </div>
+
+</footer>

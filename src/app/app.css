@@ -1,0 +1,29 @@
+:host {
+  display: block;
+  background-color: #121212;
+  min-height: 100vh;
+  margin: 0;
+  padding-bottom: 90px;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: #121212;
+  overflow-x: hidden;
+  font-family: 'Sora', sans-serif;
+}
+
+/* MatDialog dark panel override */
+.dark-dialog .mat-mdc-dialog-container {
+  background: transparent !important;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.8) !important;
+}
+
+/* MatSnackBar success style */
+.success-snackbar .mdc-snackbar__surface {
+  background: #1b5e20 !important;
+}
+.error-snackbar .mdc-snackbar__surface {
+  background: #b71c1c !important;
+}

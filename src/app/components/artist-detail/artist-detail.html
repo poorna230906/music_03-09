@@ -1,0 +1,73 @@
+<div class="main-content">
+  <div class="page-header">
+    <h1 class="page-title">Featured Artists</h1>
+    <p class="page-subtitle">South Indian Music Icons · {{ artists.length }} artists</p>
+  </div>
+
+  <!-- Artist Cards (MatCard) -->
+  <div class="artist-grid">
+    @for (artist of artists; track artist.id) {
+      <mat-card class="artist-card"
+        [appNowPlaying]="selectedArtist?.id === artist.id"
+        (click)="selectArtist(artist)">
+
+        <div class="artist-img-wrap">
+          <img [src]="artist.imageUrl" [alt]="artist.name" class="artist-img" appAlbumHover>
+          <div class="artist-overlay">
+            <span class="view-label">{{ selectedArtist?.id === artist.id ? 'Close' : 'View' }}</span>
+          </div>
+        </div>
+
+        <mat-card-content class="artist-body">
+          <p class="artist-name">{{ artist.name }}</p>
+          <!-- Built-in UpperCasePipe for track count label -->
+          <p class="track-count">{{ artist.topTracks.length }} TRACKS</p>
+        </mat-card-content>
+
+        <mat-card-actions class="artist-actions">
+          <button mat-stroked-button color="accent" (click)="openBioDialog(artist, $event)">
+            <mat-icon>info</mat-icon> Bio
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    }
+  </div>
+
+  <!-- Artist Detail Panel -->
+  @if (selectedArtist) {
+    <div class="detail-panel">
+      <div class="detail-header">
+        <img [src]="selectedArtist.imageUrl" [alt]="selectedArtist.name" class="detail-img">
+        <div class="detail-meta">
+          <span class="detail-label">ARTIST</span>
+          <h2 class="detail-name">{{ selectedArtist.name }}</h2>
+          <p class="detail-bio">{{ selectedArtist.bio }}</p>
+          <p class="detail-count">{{ selectedArtist.topTracks.length }} Top Tracks</p>
+        </div>
+      </div>
+
+      <h3 class="tracks-title">Top Tracks</h3>
+      <div class="tracks-list">
+        @for (track of selectedArtist.topTracks; track track.id; let i = $index) {
+          <div class="track-row" [appNowPlaying]="isCurrentSong(track)" (click)="playTrack(track)">
+            <span class="row-num">
+              @if (isCurrentSong(track) && (isPlaying$ | async)) {
+                <mat-icon class="eq-icon">graphic_eq</mat-icon>
+              } @else { {{ i + 1 }} }
+            </span>
+            <img [src]="track.coverUrl" class="row-thumb" [alt]="track.title" appAlbumHover>
+            <div class="row-meta">
+              <span class="row-title" [class.active]="isCurrentSong(track)">{{ track.title }}</span>
+              <span class="row-genre">{{ track.genre }}</span>
+            </div>
+            <!-- Custom DurationFormatPipe -->
+            <span class="row-dur">{{ track.duration | durationFormat }}</span>
+            <button mat-icon-button color="accent" (click)="playTrack(track); $event.stopPropagation()" matTooltip="Play">
+              <mat-icon>{{ isCurrentSong(track) && (isPlaying$ | async) ? 'pause' : 'play_arrow' }}</mat-icon>
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

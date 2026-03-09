@@ -1,0 +1,75 @@
+.main-content { background: #121212; min-height: 100vh; padding: 76px 32px 110px; }
+.page-header { margin-bottom: 16px; }
+.page-title { color: #fff; font-size: 32px; font-weight: 800; margin: 0 0 4px; letter-spacing: -0.5px; }
+.page-subtitle { color: #b3b3b3; font-size: 13px; margin: 0; }
+
+.song-tabs { background: transparent; }
+.tab-content { padding: 20px 0 0; }
+
+/* Search */
+.search-field { width: 100%; max-width: 420px; margin-bottom: 16px; }
+
+/* Genre chips (plain buttons - reliable) */
+.genre-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.genre-chip {
+  background: #282828; color: #b3b3b3; border: 1px solid #333;
+  border-radius: 20px; padding: 6px 16px; font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s; font-family: inherit;
+}
+.genre-chip:hover { background: #383838; color: #fff; }
+.genre-chip.active { background: #E91E63; color: #fff; border-color: #E91E63; }
+
+.loading-center { display: flex; justify-content: center; padding: 80px; }
+
+/* Song Grid */
+.song-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 18px; }
+.song-card {
+  background: #181818 !important; border-radius: 10px !important; cursor: pointer;
+  padding: 0 !important; border: 1px solid transparent; overflow: hidden;
+  transition: transform 0.2s ease, background 0.2s !important;
+}
+.song-card:hover { background: #222 !important; transform: translateY(-4px); }
+.song-card.now-playing-highlight { background: #1a0a10 !important; }
+
+.card-img-wrap { position: relative; overflow: hidden; }
+.card-img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; }
+.card-overlay {
+  position: absolute; inset: 0; background: rgba(0,0,0,0.5);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.2s;
+}
+.song-card:hover .card-overlay, .song-card.now-playing-highlight .card-overlay { opacity: 1; }
+.play-circle {
+  width: 46px; height: 46px; background: #E91E63; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; color: #fff;
+  cursor: pointer; transition: transform 0.15s;
+  box-shadow: 0 4px 16px rgba(233,30,99,0.5);
+}
+.play-circle:hover { transform: scale(1.1); }
+.play-circle mat-icon { font-size: 22px; width: 22px; height: 22px; }
+
+.eq-badge { position: absolute; top: 8px; right: 8px; display: flex; align-items: flex-end; gap: 2px; height: 16px; }
+.eq-bar { width: 3px; background: #E91E63; border-radius: 2px; animation: eq 0.8s ease-in-out infinite alternate; }
+.eq-bar:nth-child(1) { height: 8px; animation-delay: 0s; }
+.eq-bar:nth-child(2) { height: 14px; animation-delay: 0.2s; }
+.eq-bar:nth-child(3) { height: 10px; animation-delay: 0.4s; }
+@keyframes eq { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
+
+.card-body { padding: 12px 14px 14px !important; }
+.track-title { color: #fff; font-size: 13px; font-weight: 700; margin: 0 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.track-title.active { color: #E91E63; }
+.track-artist { color: #b3b3b3; font-size: 12px; margin: 0 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-footer { display: flex; justify-content: space-between; align-items: center; }
+.genre-badge { background: #2a2a2a; color: #E91E63; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+.duration { color: #666; font-size: 11px; }
+
+/* Featured Tab */
+.featured-heading { color: #fff; font-size: 22px; font-weight: 700; margin-bottom: 20px; }
+.featured-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+.featured-card { background: #181818 !important; border-radius: 12px !important; cursor: pointer; overflow: hidden; padding: 0 !important; border: 1px solid transparent; transition: transform 0.2s !important; }
+.featured-card:hover { transform: translateY(-5px); }
+.featured-img-wrap { position: relative; overflow: hidden; }
+.featured-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+.featured-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s; }
+.featured-card:hover .featured-overlay, .featured-card.now-playing-highlight .featured-overlay { opacity: 1; }
+.featured-body { padding: 14px !important; }

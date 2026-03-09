@@ -1,0 +1,116 @@
+<div class="main-content">
+  <div class="page-header">
+    <h1 class="page-title">Browse Songs</h1>
+    <p class="page-subtitle">
+      {{ (songs | genreFilter:selectedGenre:searchTerm).length }} of {{ songs.length }} tracks
+    </p>
+  </div>
+
+  <!-- MatTabs: All Songs / Featured -->
+  <mat-tab-group class="song-tabs" animationDuration="300ms">
+
+    <!-- TAB 1: All Songs -->
+    <mat-tab label="All Songs">
+      <div class="tab-content">
+
+        <!-- Search -->
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Search songs or artists…</mat-label>
+          <input matInput [(ngModel)]="searchTerm" placeholder="e.g. Arijit, Rock…">
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <!-- Genre Chips -->
+        <div class="genre-row">
+          @for (genre of genres; track genre) {
+            <button class="genre-chip" [class.active]="selectedGenre === genre"
+              (click)="selectedGenre = genre">
+              {{ genre | uppercase }}
+            </button>
+          }
+        </div>
+
+        <!-- Loading Spinner -->
+        @if (isLoading) {
+          <div class="loading-center">
+            <mat-spinner diameter="48"></mat-spinner>
+          </div>
+        } @else {
+          <!-- Song Grid -->
+          <div class="song-grid">
+            @for (song of songs | genreFilter:selectedGenre:searchTerm; track song.id) {
+              <mat-card class="song-card"
+                [appNowPlaying]="isCurrentSong(song)"
+                (click)="playSong(song)"
+                [matTooltip]="song.title + ' — ' + song.artist">
+
+                <div class="card-img-wrap">
+                  <img [src]="song.coverUrl" [alt]="song.title"
+                    class="card-img" appAlbumHover>
+
+                  <div class="card-overlay">
+                    <div class="play-circle" (click)="playSong(song); $event.stopPropagation()">
+                      <mat-icon>
+                        {{ isCurrentSong(song) && (isPlaying$ | async) ? 'pause' : 'play_arrow' }}
+                      </mat-icon>
+                    </div>
+                  </div>
+
+                  @if (isCurrentSong(song)) {
+                    <div class="eq-badge">
+                      <span class="eq-bar"></span>
+                      <span class="eq-bar"></span>
+                      <span class="eq-bar"></span>
+                    </div>
+                  }
+                </div>
+
+                <mat-card-content class="card-body">
+                  <p class="track-title" [class.active]="isCurrentSong(song)">{{ song.title }}</p>
+                  <p class="track-artist">{{ song.artist }}</p>
+                  <div class="card-footer">
+                    <span class="genre-badge">{{ song.genre }}</span>
+                    <!-- Custom DurationFormatPipe -->
+                    <span class="duration">{{ song.duration | durationFormat }}</span>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            }
+          </div>
+        }
+      </div>
+    </mat-tab>
+
+    <!-- TAB 2: Featured — uses built-in SlicePipe -->
+    <mat-tab label="⭐ Featured">
+      <div class="tab-content">
+        <h2 class="featured-heading">Top Picks</h2>
+        <div class="featured-grid">
+          @for (song of songs | slice:0:4; track song.id) {
+            <mat-card class="featured-card"
+              [appNowPlaying]="isCurrentSong(song)"
+              (click)="playSong(song)">
+              <div class="featured-img-wrap">
+                <!-- appAlbumHover: custom directive -->
+                <img [src]="song.coverUrl" [alt]="song.title"
+                  class="featured-img" appAlbumHover>
+                <div class="featured-overlay">
+                  <div class="play-circle">
+                    <mat-icon>{{ isCurrentSong(song) && (isPlaying$ | async) ? 'pause' : 'play_arrow' }}</mat-icon>
+                  </div>
+                </div>
+              </div>
+              <mat-card-content class="featured-body">
+                <p class="track-title" [class.active]="isCurrentSong(song)">{{ song.title }}</p>
+                <p class="track-artist">{{ song.artist }}</p>
+                <!-- Built-in UpperCasePipe -->
+                <span class="genre-badge">{{ song.genre | uppercase }}</span>
+              </mat-card-content>
+            </mat-card>
+          }
+        </div>
+      </div>
+    </mat-tab>
+
+  </mat-tab-group>
+</div>

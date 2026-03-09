@@ -1,0 +1,18 @@
+<mat-toolbar class="app-toolbar">
+  <div class="logo">
+    <mat-icon class="logo-icon">music_note</mat-icon>
+    <span>Harmony Stream</span>
+  </div>
+
+  <div class="nav-links">
+    <a mat-button routerLink="/" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}">
+      <mat-icon>home</mat-icon> Home
+    </a>
+    <a mat-button routerLink="/artists" routerLinkActive="active-link">
+      <mat-icon>mic</mat-icon> Artists
+    </a>
+    <a mat-button routerLink="/playlists" routerLinkActive="active-link">
+      <mat-icon>queue_music</mat-icon> Playlists
+    </a>
+  </div>
+</mat-toolbar>
